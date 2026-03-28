@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K-Inside : Entertainment News</title>
+    <style>
+        :root { --point-color: #00c73c; --bg-gray: #f8f9fa; --border-color: #ebebeb; --text-main: #222; --text-sub: #666; }
+        body { font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background: #fff; margin: 0; color: var(--text-main); overflow-x: hidden; }
+        
+        /* Header */
+        header { border-bottom: 1px solid var(--border-color); padding: 15px 0; position: sticky; top: 0; background: #fff; z-index: 100; }
+        .nav-container { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; padding: 0 20px; }
+        .logo { font-size: 28px; font-weight: 900; color: #000; text-decoration: none; margin-right: 40px; }
+        .logo span { color: var(--point-color); }
+        .menu { display: flex; gap: 25px; font-weight: 700; font-size: 16px; }
+
+        /* Loading Overlay */
+        #loader { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.8); z-index: 9999; justify-content: center; align-items: center; }
+        .spinner { width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid var(--point-color); border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .container { max-width: 1100px; margin: 30px auto; display: flex; gap: 40px; padding: 0 20px; min-height: 800px; }
+
+        /* Main Content */
+        .main-news { flex: 2; transition: opacity 0.3s; }
+        .badge { background: #000; color: #fff; padding: 3px 8px; font-size: 12px; font-weight: 700; border-radius: 2px; margin-bottom: 10px; display: inline-block; }
+        #mainTitle { font-size: 32px; font-weight: 800; line-height: 1.3; margin: 10px 0; letter-spacing: -1px; }
+        .author-box { display: flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid #eee; font-size: 13px; color: var(--text-sub); }
+
+        #mainImage { width: 100%; height: 440px; object-fit: cover; background: #f0f0f0; margin: 20px 0; border-radius: 4px; border: 1px solid #eee; }
+        #mainContent { font-size: 17px; line-height: 1.9; color: #333; white-space: pre-line; }
+
+        /* Sidebar */
+        .sidebar { flex: 1; border-left: 1px solid var(--border-color); padding-left: 30px; }
+        .side-title { font-size: 18px; font-weight: 800; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #000; }
+        .side-item { cursor: pointer; margin-bottom: 25px; display: flex; gap: 12px; }
+        .side-thumb { width: 100px; height: 65px; background: #eee; border-radius: 4px; overflow: hidden; flex-shrink: 0; }
+        .side-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .side-txt { font-size: 14px; font-weight: 700; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+        /* Comments */
+        .comment-section { margin-top: 50px; border-top: 1px solid #eee; padding-top: 30px; }
+        .cmt-count { font-size: 18px; font-weight: 800; margin-bottom: 20px; }
+        .cmt-input-area { background: var(--bg-gray); padding: 20px; border-radius: 8px; margin-bottom: 30px; border: 1px solid #eee; }
+        .cmt-textarea { width: 100%; height: 80px; border: 1px solid #ddd; padding: 12px; border-radius: 4px; resize: none; outline: none; box-sizing: border-box; font-size: 14px; }
+        .btn-submit { background: #000; color: #fff; border: none; padding: 10px 25px; font-weight: 700; cursor: pointer; border-radius: 4px; transition: 0.2s; }
+        
+        .cmt-card { padding: 20px 0; border-bottom: 1px solid #f0f0f0; }
+        .cmt-user { font-weight: 800; font-size: 14px; margin-bottom: 6px; }
+        .cmt-user span { font-weight: 400; color: #999; margin-left: 10px; font-size: 12px; }
+        .cmt-body { font-size: 15px; margin-bottom: 10px; color: #333; }
+        .cmt-footer { display: flex; gap: 15px; font-size: 12px; color: var(--text-sub); }
+        .cmt-footer span { cursor: pointer; }
+        .btn-delete { color: #999 !important; margin-left: auto; }
+
+        .reply-container { margin-left: 45px; margin-top: 15px; display: none; }
+        .reply-item { background: #f9f9f9; padding: 15px; border-radius: 4px; margin-bottom: 8px; border-left: 3px solid var(--point-color); }
+        .reply-input-box { margin-left: 45px; margin-top: 10px; display: none; }
+        .show { display: block !important; }
+
+        footer { text-align: center; padding: 60px 0; color: #ccc; font-size: 13px; margin-top: 50px; }
+    </style>
+</head>
+<body>
+
+<div id="loader"><div class="spinner"></div></div>
+
+<header>
+    <div class="nav-container">
+        <a href="#" class="logo">K-<span>Inside</span></a>
+        <div class="menu"><div>뉴스</div><div>랭킹</div><div>포토</div><div>TV</div></div>
+    </div>
+</header>
+
+<div class="container">
+    <div class="main-news" id="mainArea">
+        <div class="badge">EXCLUSIVE</div>
+        <h1 id="mainTitle">[단독] Hael 엔터, 신인 걸그룹 'LOPXEEVER'로 5세대 판도 바꿀까... "기존 걸그룹과 다른 독보적 컬러"</h1>
+        <div class="author-box">
+            <span>이민준 기자 | 2026.03.29 00:30</span>
+            <span>조회수 245,190</span>
+        </div>
+        <img id="mainImage" src="HAEL ENTERTAINMENT.jpeg" alt="LOPXEEVER Teaser">
+        <div id="mainContent">
+            Hael 엔터테인먼트가 선보일 신인 걸그룹 'LOPXEEVER(롭시버)'의 데뷔가 임박했다는 루머가 가요계를 뜨겁게 달구고 있다. 
+
+            최근 유출된 컨셉 비주얼에 따르면, LOPXEEVER는 기존 5세대 걸그룹들의 주류였던 이지리스닝이나 퓨어 컨셉에서 완전히 탈피해 독창적이고 파격적인 아트를 선보일 것으로 알려졌다. 업계 관계자들은 "Hael 엔터가 오랜 침묵을 깨고 준비한 만큼, 음악과 스타일링 면에서 압도적인 차별화를 뒀다"고 전했다. 
+
+            K-팝 팬들 사이에서는 "오히려 Hael이라서 가능한 실험적인 시도일 것"이라며 기대감이 증폭되고 있다. LOPXEEVER가 레드오션이 된 5세대 시장에서 새로운 메가 트렌드를 만들어낼 수 있을지 귀추가 주목된다.
+        </div>
+
+        <div class="comment-section">
+            <div class="cmt-count">댓글 <span id="countNum">2</span></div>
+            <div class="cmt-input-area">
+                <textarea id="mainInput" class="cmt-textarea" placeholder="LOPXEEVER에 대한 기대평을 남겨주세요!"></textarea>
+                <div style="display:flex; justify-content:flex-end; margin-top:10px">
+                    <button class="btn-submit" onclick="postMain()">댓글 등록</button>
+                </div>
+            </div>
+            <div id="cmtList">
+                <div class="cmt-card" id="c1">
+                    <div class="cmt-user">kpop_trend_setter <span>10분 전</span></div>
+                    <div class="cmt-body">와 컨셉 미쳤다... 요즘 다 비슷한 느낌이라 질렸는데 LOPXEEVER는 진짜 다를 것 같음.</div>
+                    <div class="cmt-footer">
+                        <span onclick="openReply(1)">답글달기</span>
+                        <span onclick="viewReplies(1)">답글 1개 보기</span>
+                        <span class="btn-delete" onclick="delCmt('c1')">삭제</span>
+                    </div>
+                    <div class="reply-container" id="rl1">
+                        <div class="reply-item">
+                            <div class="cmt-user">music_buff <span>7분 전</span></div>
+                            <div class="cmt-body">ㄹㅇ Hael이 원래 힙한 건 잘했음. 이번에 제대로 갈아 넣은 듯?</div>
+                        </div>
+                    </div>
+                    <div class="reply-input-box" id="ri1">
+                        <input type="text" class="cmt-textarea" style="height:40px" placeholder="답글 입력...">
+                        <button class="btn-submit" style="padding:5px 15px; margin-top:5px" onclick="postReply(1)">등록</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <div class="side-title">인기 뉴스</div>
+        <div class="side-item" onclick="changeNews(0)">
+            <div class="side-thumb"><img src="HAEL ENTERTAINMENT.jpeg"></div>
+            <div class="side-txt">루머: LOPXEEVER, 역대급 스케일의 데뷔 뮤직비디오 촬영 완료</div>
+        </div>
+        <div class="side-item" onclick="changeNews(1)">
+            <div class="side-thumb"><img src="https://picsum.photos/id/11/100/100"></div>
+            <div class="side-txt">방탄소년단(BTS) 2026 월드투어, 서울 공연 선예매 1초 컷</div>
+        </div>
+        <div class="side-item" onclick="changeNews(2)">
+            <div class="side-thumb"><img src="https://picsum.photos/id/12/100/100"></div>
+            <div class="side-txt">베이비몬스터 'DRIP' 댄스 챌린지, 글로벌 틱톡 점령</div>
+        </div>
+    </div>
+</div>
+
+<footer>본 콘텐츠의 저작권은 K-Inside에 있으며 무단 전재 및 재배포를 금지합니다.</footer>
+
+<script>
+    const data = [
+        { t: "[단독] Hael 엔터, 신인 'LOPXEEVER'로 5세대 판도 바꿀까... 독보적 컬러 예고", i: "HAEL ENTERTAINMENT.jpeg", c: "Hael 엔터테인먼트가 준비 중인 LOPXEEVER는 기존의 틀을 깨는 혁신적인 컨셉을 지향한다. 이번 데뷔는 단순한 신인 론칭을 넘어 5세대 K-팝의 새로운 방향성을 제시할 것으로 기대를 모은다." },
+        { t: "방탄소년단(BTS) 2026 월드투어 'REUNION', 서울 공연 전석 매진", i: "https://picsum.photos/id/11/800/400", c: "BTS의 귀환은 역시 압도적이었다. 예매 시작과 동시에 접속자 수가 수백만 명을 기록하며 전 세계적인 신드롬을 다시 한번 입증했다." },
+        { t: "베이비몬스터, 빌보드 200 차트인... 5세대 걸그룹 최고 기록", i: "https://picsum.photos/id/12/800/400", c: "실력파 그룹 베이비몬스터가 글로벌 차트에서 순항 중이다. 미국 현지 라디오 방송 횟수가 급증하며 대중성까지 확보했다는 평가다." }
+    ];
+
+    function changeNews(idx) {
+        document.getElementById('loader').style.display = 'flex';
+        document.getElementById('mainArea').style.opacity = '0';
+        setTimeout(() => {
+            document.getElementById('mainTitle').innerText = data[idx].t;
+            document.getElementById('mainImage').src = data[idx].i;
+            document.getElementById('mainContent').innerText = data[idx].c;
+            document.getElementById('loader').style.display = 'none';
+            document.getElementById('mainArea').style.opacity = '1';
+            window.scrollTo(0,0);
+        }, 600);
+    }
+
+    function postMain() {
+        const val = document.getElementById('mainInput').value;
+        if(!val.trim()) return;
+        const id = Date.now();
+        const html = `<div class="cmt-card" id="c${id}">
+            <div class="cmt-user">guest_user <span>방금 전</span></div>
+            <div class="cmt-body">${val}</div>
+            <div class="cmt-footer"><span onclick="openReply(${id})">답글달기</span><span class="btn-delete" onclick="delCmt('c${id}')">삭제</span></div>
+            <div class="reply-container" id="rl${id}"></div>
+            <div class="reply-input-box" id="ri${id}"><input type="text" class="cmt-textarea" style="height:40px" placeholder="답글 입력..."><button class="btn-submit" style="padding:5px 15px; margin-top:5px" onclick="postReply(${id})">등록</button></div>
+        </div>`;
+        document.getElementById('cmtList').insertAdjacentHTML('afterbegin', html);
+        document.getElementById('mainInput').value = "";
+    }
+
+    function delCmt(id) { if(confirm("삭제하시겠습니까?")) document.getElementById(id).remove(); }
+    function openReply(id) { document.getElementById('ri'+id).classList.toggle('show'); }
+    function viewReplies(id) { document.getElementById('rl'+id).classList.toggle('show'); }
+    function postReply(id) {
+        const box = document.getElementById(`ri${id}`);
+        const input = box.querySelector('input');
+        if(!input.value.trim()) return;
+        const html = `<div class="reply-item"><div class="cmt-user">guest_user <span>방금 전</span></div><div class="cmt-body">${input.value}</div></div>`;
+        document.getElementById('rl'+id).insertAdjacentHTML('beforeend', html);
+        document.getElementById('rl'+id).classList.add('show');
+        input.value = ""; box.classList.remove('show');
+    }
+</script>
+</body>
+</html>
